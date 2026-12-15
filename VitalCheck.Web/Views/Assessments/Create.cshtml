@@ -1,0 +1,221 @@
+@model Assessment
+@{
+    ViewData["Title"] = "New Health Assessment";
+    string clientMetaJson = ViewData["ClientMetaJson"]?.ToString() ?? "{}";
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="vc-card p-4 p-md-5">
+            <h2 class="fw-bold mb-1">Run Health &amp; Fitness Assessment</h2>
+            <p class="text-muted small mb-4">
+                Enter current measurements and lifestyle metrics. BMI, Mifflin-St Jeor energy estimates, and wellness guidance compute automatically.
+            </p>
+
+            <form asp-action="Create" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small rounded-3" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="ClientID" class="form-label fw-semibold"></label>
+                    <select asp-for="ClientID" asp-items="@(ViewData["ClientList"] as SelectList)" class="form-select" id="inpClient"></select>
+                    <span asp-validation-for="ClientID" class="field-validation-error"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="Age" class="form-label fw-semibold"></label>
+                        <input asp-for="Age" class="form-control" id="inpAge" type="number" min="5" max="120" />
+                        <span asp-validation-for="Age" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Height" class="form-label fw-semibold"></label>
+                        <input asp-for="Height" class="form-control" id="inpHeight" type="number" step="0.1" min="50" max="260" />
+                        <div class="form-text fw-semibold" id="heightMetersHint">1.70 m</div>
+                        <span asp-validation-for="Height" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Weight" class="form-label fw-semibold"></label>
+                        <input asp-for="Weight" class="form-control" id="inpWeight" type="number" step="0.1" min="20" max="350" />
+                        <span asp-validation-for="Weight" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ActivityLevel" class="form-label fw-semibold"></label>
+                    <select asp-for="ActivityLevel" asp-items="@(ViewData["ActivityList"] as SelectList)" class="form-select" id="inpActivity"></select>
+                    <span asp-validation-for="ActivityLevel" class="field-validation-error"></span>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="SleepHours" class="form-label fw-semibold"></label>
+                        <input asp-for="SleepHours" class="form-control" type="number" step="0.5" min="0" max="24" />
+                        <span asp-validation-for="SleepHours" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="WaterIntake" class="form-label fw-semibold"></label>
+                        <input asp-for="WaterIntake" class="form-control" id="inpWater" type="number" step="0.1" min="0" max="15" />
+                        <span asp-validation-for="WaterIntake" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-vc px-4">Calculate &amp; Save Assessment</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="vc-card p-4 sticky-lg-top" style="top: 88px;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Live Diagnostic Preview</h5>
+                <span class="badge bg-light text-dark border">Real-Time</span>
+            </div>
+
+            <div class="rounded-4 p-4 text-center mb-3" style="background: linear-gradient(135deg, #f0fdfa 0%, #f8fafc 100%); border:1px solid #ccfbf1;">
+                <div class="small text-muted text-uppercase fw-bold">Calculated BMI</div>
+                <div class="display-4 fw-bold text-dark my-1" id="previewBmi">--</div>
+                <span class="badge bg-secondary px-3 py-2" id="previewCategory">Enter values</span>
+            </div>
+
+            <!-- Live Spectrum Bar -->
+            <div id="liveGaugeContainer" class="mb-3">
+                <div class="vc-bmi-track">
+                    <div class="vc-bmi-seg vc-bmi-seg-under"></div>
+                    <div class="vc-bmi-seg vc-bmi-seg-normal"></div>
+                    <div class="vc-bmi-seg vc-bmi-seg-over"></div>
+                    <div class="vc-bmi-seg vc-bmi-seg-obese"></div>
+                    <div class="vc-bmi-pin" id="liveBmiPin" style="left:35%;"></div>
+                </div>
+                <div class="vc-bmi-labels">
+                    <span>&lt;18.5</span>
+                    <span class="text-success">18.5–24.9</span>
+                    <span>25–29.9</span>
+                    <span>30+</span>
+                </div>
+            </div>
+
+            <div id="livePediatricNotice" class="vc-pediatric-banner mb-3 d-none">
+                <strong>Pediatric Safeguard (&lt;18):</strong> Adult BMI categories are disabled for minors under 18.
+            </div>
+
+            <div class="row g-2 mb-3 text-center">
+                <div class="col-6">
+                    <div class="p-2 bg-light rounded-3 border">
+                        <div class="small text-muted">Est. TDEE</div>
+                        <div class="fw-bold" id="previewTdee">-- kcal</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-2 bg-light rounded-3 border">
+                        <div class="small text-muted">Water Goal</div>
+                        <div class="fw-bold" id="previewWater">-- L/day</div>
+                    </div>
+                </div>
+            </div>
+
+            <ul class="list-unstyled small text-muted mb-0">
+                <li class="mb-1">&bull; <strong>Auto-Sync:</strong> Updates client measurements &amp; active <code>kg</code> goals on save.</li>
+                <li>&bull; <strong>Disclaimer:</strong> General wellness guidance only; not a medical diagnosis.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const clientMeta = @Html.Raw(clientMetaJson);
+
+        function getSelectedSex() {
+            const cid = document.getElementById('inpClient').value;
+            return (clientMeta[cid] && clientMeta[cid].Sex) ? clientMeta[cid].Sex : 'Male';
+        }
+
+        document.getElementById('inpClient').addEventListener('change', function () {
+            const info = clientMeta[this.value];
+            if (info) {
+                document.getElementById('inpAge').value = info.Age;
+                document.getElementById('inpHeight').value = info.Height;
+                document.getElementById('inpWeight').value = info.Weight;
+                const recW = Math.min(4.5, Math.max(1.5, info.Weight * 0.035)).toFixed(1);
+                document.getElementById('inpWater').value = recW;
+                updatePreview();
+            }
+        });
+
+        function updatePreview() {
+            const age = parseInt(document.getElementById('inpAge').value) || 0;
+            const heightCm = parseFloat(document.getElementById('inpHeight').value) || 0;
+            const weightKg = parseFloat(document.getElementById('inpWeight').value) || 0;
+            const activity = document.getElementById('inpActivity').value;
+            const sex = getSelectedSex();
+            const heightM = heightCm / 100.0;
+
+            document.getElementById('heightMetersHint').textContent = heightM > 0 ? heightM.toFixed(2) + ' m' : '-- m';
+
+            if (heightM > 0 && weightKg > 0) {
+                const bmiNum = weightKg / (heightM * heightM);
+                const bmi = bmiNum.toFixed(1);
+                document.getElementById('previewBmi').textContent = bmi;
+
+                let cat = 'Normal weight';
+                let cls = 'badge badge-bmi-normal px-3 py-2';
+                const isMinor = age > 0 && age < 18;
+
+                document.getElementById('liveGaugeContainer').classList.toggle('d-none', isMinor);
+                document.getElementById('livePediatricNotice').classList.toggle('d-none', !isMinor);
+
+                if (isMinor) {
+                    cat = 'Pediatric / Adolescent';
+                    cls = 'badge badge-bmi-pediatric px-3 py-2';
+                } else if (bmiNum < 18.5) {
+                    cat = 'Underweight';
+                    cls = 'badge badge-bmi-under px-3 py-2';
+                } else if (bmiNum < 25.0) {
+                    cat = 'Normal weight';
+                    cls = 'badge badge-bmi-normal px-3 py-2';
+                } else if (bmiNum < 30.0) {
+                    cat = 'Overweight';
+                    cls = 'badge badge-bmi-over px-3 py-2';
+                } else {
+                    cat = 'Obese';
+                    cls = 'badge badge-bmi-obese px-3 py-2';
+                }
+
+                // Map BMI onto gauge pin %
+                let pct = 35;
+                if (bmiNum < 18.5) pct = Math.min(21.5, Math.max(2, ((bmiNum - 12) / 6.5) * 22));
+                else if (bmiNum < 25.0) pct = 22 + ((bmiNum - 18.5) / 6.5) * 28;
+                else if (bmiNum < 30.0) pct = 50 + ((bmiNum - 25.0) / 5.0) * 22;
+                else pct = 72 + Math.min(26, Math.max(1, ((bmiNum - 30.0) / 10.0) * 26));
+                document.getElementById('liveBmiPin').style.left = pct.toFixed(1) + '%';
+
+                const el = document.getElementById('previewCategory');
+                el.textContent = cat;
+                el.className = cls;
+
+                // BMR & TDEE preview
+                if (age > 0) {
+                    let bmr = (10 * weightKg) + (6.25 * heightCm) - (5 * age);
+                    bmr += sex === 'Male' ? 5 : sex === 'Female' ? -161 : -78;
+                    bmr = Math.max(500, Math.round(bmr));
+                    const multMap = { 'Sedentary': 1.2, 'Lightly Active': 1.375, 'Moderately Active': 1.55, 'Very Active': 1.725 };
+                    const tdee = Math.round(bmr * (multMap[activity] || 1.4));
+                    document.getElementById('previewTdee').textContent = tdee.toLocaleString() + ' kcal';
+                }
+
+                const recW = Math.min(4.5, Math.max(1.5, weightKg * 0.035)).toFixed(1);
+                document.getElementById('previewWater').textContent = recW + ' L/day';
+            }
+        }
+        ['inpAge', 'inpHeight', 'inpWeight', 'inpActivity'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updatePreview);
+            document.getElementById(id).addEventListener('change', updatePreview);
+        });
+        updatePreview();
+    </script>
+}

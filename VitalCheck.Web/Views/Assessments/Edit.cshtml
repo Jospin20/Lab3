@@ -1,0 +1,70 @@
+@model Assessment
+@{
+    ViewData["Title"] = $"Edit Assessment #{Model.AssessmentID}";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="vc-card p-4 p-md-5">
+            <h2 class="fw-bold mb-1">Edit Assessment #@Model.AssessmentID</h2>
+            <p class="text-muted small mb-4">
+                Client: <strong>@(Model.ClientProfile?.FullName ?? $"#{Model.ClientID}")</strong> &middot;
+                BMI and wellness guidance will recalculate automatically when saved.
+            </p>
+
+            <form asp-action="Edit" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="AssessmentID" />
+                <input type="hidden" asp-for="ClientID" />
+                <input type="hidden" asp-for="AssessmentDate" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="Age" class="form-label fw-semibold"></label>
+                        <input asp-for="Age" class="form-control" type="number" min="5" max="120" />
+                        <span asp-validation-for="Age" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Height" class="form-label fw-semibold"></label>
+                        <input asp-for="Height" class="form-control" type="number" step="0.1" min="50" max="260" />
+                        <span asp-validation-for="Height" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Weight" class="form-label fw-semibold"></label>
+                        <input asp-for="Weight" class="form-control" type="number" step="0.1" min="20" max="350" />
+                        <span asp-validation-for="Weight" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ActivityLevel" class="form-label fw-semibold"></label>
+                    <select asp-for="ActivityLevel" asp-items="@(ViewData["ActivityList"] as SelectList)" class="form-select"></select>
+                    <span asp-validation-for="ActivityLevel" class="field-validation-error"></span>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="SleepHours" class="form-label fw-semibold"></label>
+                        <input asp-for="SleepHours" class="form-control" type="number" step="0.5" min="0" max="24" />
+                        <span asp-validation-for="SleepHours" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="WaterIntake" class="form-label fw-semibold"></label>
+                        <input asp-for="WaterIntake" class="form-control" type="number" step="0.1" min="0" max="15" />
+                        <span asp-validation-for="WaterIntake" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-vc px-4">Update &amp; Recalculate</button>
+                    <a asp-action="Index" asp-route-clientId="@Model.ClientID" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
