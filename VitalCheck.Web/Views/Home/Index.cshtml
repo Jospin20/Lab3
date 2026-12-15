@@ -1,0 +1,412 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = Model.IsAuthenticated ? "Dashboard" : "Welcome";
+}
+
+@if (!Model.IsAuthenticated)
+{
+    <div class="vc-hero mb-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3"
+                     style="background:rgba(45,212,191,0.16); border:1px solid rgba(94,234,212,0.3); font-size:0.8rem; font-weight:600; color:#ccfbf1;">
+                    <span class="vc-pulse-dot"></span>
+                    ASP.NET Core MVC &middot; Entity Framework Core &middot; SQL Server LocalDB
+                </div>
+                <h1 class="display-5 fw-bold mb-3" style="letter-spacing:-0.03em;">
+                    Precision Health &amp; Fitness Diagnostics, Built for Clarity.
+                </h1>
+                <p class="lead mb-4" style="color:rgba(255,255,255,0.78); font-size:1.08rem;">
+                    <strong>VitalCheck</strong> empowers <strong>Individuals</strong> and <strong>Fitness Instructors</strong>
+                    to track body composition, Mifflin-St Jeor metabolic rates, hydration targets, and fitness milestones
+                    with full relational persistence and a strict pediatric safeguard for minors under 18.
+                </p>
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-light btn-lg fw-bold px-4 rounded-3 text-dark">Sign In</a>
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light btn-lg px-4 rounded-3">Create Account</a>
+                    <a asp-controller="Home" asp-action="About" class="btn btn-link text-white text-decoration-none btn-lg">System &amp; DB Status &rarr;</a>
+                </div>
+
+                <!-- Live DB Counters Strip -->
+                <div class="row g-2 pt-2">
+                    <div class="col-4">
+                        <div class="p-2 rounded-3" style="background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12);">
+                            <div class="h4 fw-bold mb-0">@Model.TotalClientsCount</div>
+                            <div class="small" style="color:rgba(255,255,255,0.7);">Client Profiles</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 rounded-3" style="background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12);">
+                            <div class="h4 fw-bold mb-0">@Model.TotalAssessmentsCount</div>
+                            <div class="small" style="color:rgba(255,255,255,0.7);">Checkups Logged</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 rounded-3" style="background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12);">
+                            <div class="h4 fw-bold mb-0">@(Model.ActiveGoalsCount + Model.CompletedGoalsCount)</div>
+                            <div class="small" style="color:rgba(255,255,255,0.7);">Tracked Goals</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="vc-glass-panel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-uppercase small fw-bold" style="color:#99f6e4; letter-spacing:0.06em;">Instant Demo Access</span>
+                        <span class="badge rounded-pill bg-light text-dark">Pre-Seeded DB</span>
+                    </div>
+
+                    <div class="bg-white text-dark rounded-3 p-3 mb-2 shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold">Fitness Instructor Portal</div>
+                                <div class="small text-muted"><code>coach@vitalcheck.com</code> &middot; <code>Password123</code></div>
+                            </div>
+                            <span class="badge bg-success-subtle text-success">3 Clients</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white text-dark rounded-3 p-3 mb-3 shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold">Individual Wellness Portal</div>
+                                <div class="small text-muted"><code>alex@vitalcheck.com</code> &middot; <code>Password123</code></div>
+                            </div>
+                            <span class="badge bg-primary-subtle text-primary">Personal</span>
+                        </div>
+                    </div>
+
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-vc w-100 py-2">Launch Sign-In &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="vc-stat-card accent-emerald">
+                <div class="vc-icon-badge vc-icon-teal mb-3">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </div>
+                <h5 class="fw-bold mb-2">Clinical BMI &amp; Metabolic Engine</h5>
+                <p class="text-muted small mb-0">
+                    Computes WHO BMI, Mifflin-St Jeor BMR &amp; TDEE, ideal weight ranges, and 35 ml/kg hydration targets—automatically shielding minors (&lt;18) from adult cutoffs.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="vc-stat-card accent-sky">
+                <div class="vc-icon-badge vc-icon-sky mb-3">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <h5 class="fw-bold mb-2">Multi-Client Role Architecture</h5>
+                <p class="text-muted small mb-0">
+                    Individuals receive an auto-linked profile upon registration, while Instructors search, switch, and perform complete CRUD across their client roster.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="vc-stat-card accent-violet">
+                <div class="vc-icon-badge vc-icon-violet mb-3">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                </div>
+                <h5 class="fw-bold mb-2">Goals &amp; Longitudinal Trends</h5>
+                <p class="text-muted small mb-0">
+                    Track quantifiable targets with progress bars and overdue alerts, sync body weight automatically from checkups, and visualize historical weight &amp; BMI charts.
+                </p>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    var client = Model.ActiveClient;
+    var latest = Model.LatestAssessment;
+    bool isInstructor = Model.CurrentUser?.IsInstructor == true;
+
+    <!-- Authenticated Hero Banner -->
+    <div class="vc-hero mb-4" style="padding: 1.85rem 2rem;">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-7">
+                <div class="small fw-semibold text-uppercase mb-1" style="color:#99f6e4; letter-spacing:0.06em;">
+                    @(isInstructor ? "Fitness Instructor Command Center" : "Personal Wellness Portal")
+                </div>
+                <h2 class="fw-bold mb-1">Welcome back, @Model.CurrentUser?.FullName</h2>
+                @if (client != null)
+                {
+                    <p class="mb-0" style="color:rgba(255,255,255,0.8);">
+                        @if (isInstructor)
+                        {
+                            <span>Active Client: <strong class="text-white">@client.FullName</strong> &middot; Age @client.Age &middot; @client.Sex &middot; @client.Height.ToString("F1") cm / @client.Weight.ToString("F1") kg</span>
+                        }
+                        else
+                        {
+                            <span>Age @client.Age &middot; @client.Sex &middot; @client.Height.ToString("F1") cm (@client.HeightInMeters.ToString("F2") m) &middot; @client.Weight.ToString("F1") kg</span>
+                        }
+                    </p>
+                }
+                else
+                {
+                    <p class="mb-0" style="color:rgba(255,255,255,0.8);">Register a client profile to begin logging diagnostic assessments and milestones.</p>
+                }
+            </div>
+
+            <div class="col-lg-5 d-flex flex-wrap justify-content-lg-end align-items-center gap-2">
+                @if (isInstructor && Model.ManagedClients.Count > 0)
+                {
+                    <form asp-controller="Home" asp-action="Index" method="get" class="d-flex align-items-center">
+                        <select name="clientId" class="form-select form-select-sm bg-white text-dark fw-semibold border-0 shadow-sm"
+                                style="min-width:210px;" onchange="this.form.submit()" aria-label="Switch active client">
+                            @foreach (var c in Model.ManagedClients)
+                            {
+                                <option value="@c.ClientID" selected="@(client != null && c.ClientID == client.ClientID)">@c.DisplayText</option>
+                            }
+                        </select>
+                    </form>
+                }
+                <a asp-controller="Assessments" asp-action="Create" class="btn btn-light btn-sm fw-bold text-dark px-3">+ New Assessment</a>
+                <a asp-controller="Goals" asp-action="Create" class="btn btn-outline-light btn-sm fw-semibold px-3">+ New Goal</a>
+            </div>
+        </div>
+    </div>
+
+    @if (client == null)
+    {
+        <div class="vc-card p-5 text-center">
+            <h4 class="fw-bold mb-2">No Client Profiles Registered Yet</h4>
+            <p class="text-muted mb-3">Register your first client profile to run diagnostic assessments and track fitness goals.</p>
+            <a asp-controller="Clients" asp-action="Create" class="btn btn-vc px-4">Register First Client</a>
+        </div>
+    }
+    else
+    {
+        decimal displayBmi = latest?.BMI ?? client.CurrentBmi;
+        int displayAge = latest?.Age ?? client.Age;
+        string displayCat = latest?.BMICategory ?? client.CurrentBmiCategory;
+        string badgeClass = displayCat switch
+        {
+            "Normal weight" => "badge-bmi-normal",
+            "Underweight" => "badge-bmi-under",
+            "Overweight" => "badge-bmi-over",
+            "Obese" => "badge-bmi-obese",
+            _ => "badge-bmi-pediatric"
+        };
+
+        <!-- Metric Summary Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-lg-3">
+                <div class="vc-stat-card accent-emerald">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-bold">Body Mass Index</div>
+                            <div class="display-6 fw-bold text-dark my-1">@displayBmi.ToString("F1")</div>
+                        </div>
+                        <span class="vc-icon-badge vc-icon-teal">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        </span>
+                    </div>
+                    <span class="badge @badgeClass">@displayCat</span>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+                <div class="vc-stat-card accent-sky">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-bold">Measurements</div>
+                            <div class="h3 fw-bold my-1">@client.Weight.ToString("F1") <span class="fs-6 text-muted fw-normal">kg</span></div>
+                        </div>
+                        <span class="vc-icon-badge vc-icon-sky">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20M2 12h20"/></svg>
+                        </span>
+                    </div>
+                    <div class="small text-muted">Height: @client.Height.ToString("F1") cm (@client.HeightInMeters.ToString("F2") m)</div>
+                    @if (latest != null)
+                    {
+                        <div class="small text-muted">Sleep @latest.SleepHours.ToString("F1")h &middot; Water @latest.WaterIntake.ToString("F1")L</div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+                <div class="vc-stat-card accent-amber">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-bold">Daily Energy (TDEE)</div>
+                            @if (Model.EstimatedTdee.HasValue)
+                            {
+                                <div class="h3 fw-bold my-1">@Model.EstimatedTdee.Value.ToString("N0") <span class="fs-6 text-muted fw-normal">kcal</span></div>
+                            }
+                            else
+                            {
+                                <div class="h4 fw-bold text-muted my-2">--</div>
+                            }
+                        </div>
+                        <span class="vc-icon-badge vc-icon-amber">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                        </span>
+                    </div>
+                    @if (Model.EstimatedBmr.HasValue)
+                    {
+                        <div class="small text-muted">BMR @Model.EstimatedBmr.Value.ToString("N0") kcal &middot; H₂O Goal @Model.RecommendedWater?.ToString("F1") L</div>
+                    }
+                    else
+                    {
+                        <div class="small text-muted">Run a checkup to estimate BMR</div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+                <div class="vc-stat-card accent-violet">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-bold">Milestones</div>
+                            <div class="h3 fw-bold my-1">@Model.ActiveGoalsCount <span class="fs-6 text-muted fw-normal">Active</span></div>
+                        </div>
+                        <span class="vc-icon-badge vc-icon-violet">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                        </span>
+                    </div>
+                    <div class="small text-muted">@Model.CompletedGoalsCount completed &middot; @Model.TotalAssessmentsCount checkup(s)</div>
+                    @if (isInstructor)
+                    {
+                        <div class="small text-muted">@Model.TotalClientsCount total clients managed</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Visual WHO BMI Spectrum Bar -->
+        <div class="vc-card p-4 mb-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-2">
+                <div>
+                    <h6 class="fw-bold mb-0">Body Mass Index Diagnostic Spectrum</h6>
+                    <div class="small text-muted">
+                        @(latest != null ? $"Based on checkup on {latest.AssessmentDate:yyyy-MM-dd}" : "Based on current profile baseline measurements")
+                    </div>
+                </div>
+                <span class="badge @badgeClass px-3 py-2">BMI @displayBmi.ToString("F1") &mdash; @displayCat</span>
+            </div>
+            <partial name="_BmiGauge" model="(displayBmi, displayAge, displayCat)" />
+        </div>
+
+        <div class="row g-4">
+            <!-- Recent Assessments -->
+            <div class="col-lg-7">
+                <div class="vc-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Recent Checkups</h5>
+                        <a asp-controller="Assessments" asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill px-3">View All</a>
+                    </div>
+                    @if (Model.RecentAssessments.Count == 0)
+                    {
+                        <div class="text-center py-4">
+                            <p class="text-muted mb-3">No assessments recorded for @client.FullName yet.</p>
+                            <a asp-controller="Assessments" asp-action="Create" class="btn btn-vc btn-sm">Run First Assessment</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle vc-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Weight</th>
+                                        <th>BMI</th>
+                                        <th>Classification</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var a in Model.RecentAssessments)
+                                    {
+                                        string rowBadge = a.BMICategory switch
+                                        {
+                                            "Normal weight" => "badge-bmi-normal",
+                                            "Underweight" => "badge-bmi-under",
+                                            "Overweight" => "badge-bmi-over",
+                                            "Obese" => "badge-bmi-obese",
+                                            _ => "badge-bmi-pediatric"
+                                        };
+                                        <tr>
+                                            <td class="text-nowrap">@a.AssessmentDate.ToString("yyyy-MM-dd")</td>
+                                            <td>@a.Weight.ToString("F1") kg</td>
+                                            <td class="fw-bold">@a.BMI.ToString("F1")</td>
+                                            <td><span class="badge @rowBadge">@a.BMICategory</span></td>
+                                            <td class="text-end">
+                                                <a asp-controller="Assessments" asp-action="Details" asp-route-id="@a.AssessmentID" class="btn btn-sm btn-outline-vc">Report</a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Active Goals -->
+            <div class="col-lg-5">
+                <div class="vc-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Active Fitness Goals</h5>
+                        <a asp-controller="Goals" asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill px-3">Manage</a>
+                    </div>
+                    @if (Model.ActiveGoals.Count == 0)
+                    {
+                        <div class="text-center py-4">
+                            <p class="text-muted mb-3">No active fitness goals right now.</p>
+                            <a asp-controller="Goals" asp-action="Create" class="btn btn-vc btn-sm">Create a Goal</a>
+                        </div>
+                    }
+                    else
+                    {
+                        foreach (var g in Model.ActiveGoals)
+                        {
+                            int pct = g.CalculateProgressPercentage();
+                            <div class="mb-3 pb-3 border-bottom">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                    <a asp-controller="Goals" asp-action="Details" asp-route-id="@g.GoalID" class="fw-semibold text-dark text-decoration-none">@g.GoalDescription</a>
+                                    @if (g.IsOverdue)
+                                    {
+                                        <span class="badge bg-danger rounded-pill">Overdue</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-light text-dark border rounded-pill">@g.DaysRemaining d left</span>
+                                    }
+                                </div>
+                                <div class="d-flex justify-content-between small text-muted mb-1">
+                                    <span>@g.CurrentValue / @g.TargetValue @g.Unit</span>
+                                    <span class="fw-bold text-dark">@pct%</span>
+                                </div>
+                                <div class="progress rounded-pill" style="height: 8px; background:#e2e8f0;">
+                                    <div class="progress-bar rounded-pill" role="progressbar"
+                                         style="width: @pct%; background: linear-gradient(90deg, #14b8a6, #0d9488);"
+                                         aria-valuenow="@pct" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (latest != null && !string.IsNullOrWhiteSpace(latest.Feedback))
+        {
+            <div class="vc-card p-4 mt-4">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+                    <div>
+                        <h5 class="fw-bold mb-0">Latest Diagnostic Wellness Guidance</h5>
+                        <div class="small text-muted">Generated @latest.AssessmentDate.ToString("yyyy-MM-dd HH:mm") &middot; Non-medical wellness advice</div>
+                    </div>
+                    <a asp-controller="Progress" asp-action="Index" class="btn btn-sm btn-outline-vc">Explore Progress Charts &rarr;</a>
+                </div>
+                <div class="vc-report-box">@latest.Feedback</div>
+            </div>
+        }
+    }
+}
