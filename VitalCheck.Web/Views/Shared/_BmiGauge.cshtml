@@ -1,0 +1,43 @@
+@model (decimal Bmi, int Age, string Category)
+@{
+    // Maps BMI (13..38) onto 0%..100% matching the 4 track segments:
+    // Underweight (<18.5 -> 0-22%), Normal (18.5-24.9 -> 22-50%), Overweight (25-29.9 -> 50-72%), Obese (30+ -> 72-100%)
+    double pct;
+    double bmi = (double)Model.Bmi;
+    if (bmi < 18.5)
+        pct = Math.Clamp((bmi - 12.0) / (18.5 - 12.0) * 22.0, 2.0, 21.5);
+    else if (bmi < 25.0)
+        pct = 22.0 + ((bmi - 18.5) / (25.0 - 18.5)) * 28.0;
+    else if (bmi < 30.0)
+        pct = 50.0 + ((bmi - 25.0) / (30.0 - 25.0)) * 22.0;
+    else
+        pct = 72.0 + Math.Clamp((bmi - 30.0) / 10.0 * 26.0, 1.0, 26.0);
+
+    string pctInvariant = pct.ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
+}
+
+@if (Model.Age < 18)
+{
+    <div class="vc-pediatric-banner mt-2">
+        <strong>Pediatric Safeguard Active (Age @Model.Age):</strong>
+        Adult WHO BMI cutoffs are intentionally hidden for minors under 18. Evaluate using pediatric BMI-for-age growth percentiles.
+    </div>
+}
+else if (Model.Bmi > 0)
+{
+    <div class="vc-bmi-gauge-wrap">
+        <div class="vc-bmi-track" aria-label="WHO BMI Spectrum Gauge">
+            <div class="vc-bmi-seg vc-bmi-seg-under" title="Underweight (&lt;18.5)"></div>
+            <div class="vc-bmi-seg vc-bmi-seg-normal" title="Normal (18.5 - 24.9)"></div>
+            <div class="vc-bmi-seg vc-bmi-seg-over" title="Overweight (25.0 - 29.9)"></div>
+            <div class="vc-bmi-seg vc-bmi-seg-obese" title="Obese (30.0+)"></div>
+            <div class="vc-bmi-pin" style="left: @(pctInvariant)%;" title="BMI @Model.Bmi.ToString("F1") (@Model.Category)"></div>
+        </div>
+        <div class="vc-bmi-labels">
+            <span>Under (&lt;18.5)</span>
+            <span class="text-success">Healthy (18.5–24.9)</span>
+            <span>Over (25–29.9)</span>
+            <span>Obese (30+)</span>
+        </div>
+    </div>
+}
