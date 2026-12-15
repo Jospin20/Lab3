@@ -1,0 +1,37 @@
+@model FitnessGoal
+@{
+    ViewData["Title"] = $"Delete Goal #{Model.GoalID}";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="vc-card p-4 p-md-5 border-danger">
+            <h2 class="fw-bold text-danger mb-2">Confirm Goal Deletion</h2>
+            <p class="text-muted mb-4">Are you sure you want to delete this fitness goal? This action cannot be undone.</p>
+
+            <dl class="row bg-light rounded-3 p-3 mb-4">
+                <dt class="col-sm-4">Goal Description</dt>
+                <dd class="col-sm-8 fw-semibold">@Model.GoalDescription</dd>
+
+                <dt class="col-sm-4">Client</dt>
+                <dd class="col-sm-8">@(Model.ClientProfile?.FullName ?? $"#{Model.ClientID}")</dd>
+
+                <dt class="col-sm-4">Progress</dt>
+                <dd class="col-sm-8">@Model.CurrentValue / @Model.TargetValue @Model.Unit</dd>
+
+                <dt class="col-sm-4">Target Date</dt>
+                <dd class="col-sm-8">@Model.TargetDate.ToString("yyyy-MM-dd")</dd>
+
+                <dt class="col-sm-4">Status</dt>
+                <dd class="col-sm-8">@Model.Status</dd>
+            </dl>
+
+            <form asp-action="Delete" method="post" class="d-flex gap-2">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="GoalID" />
+                <button type="submit" class="btn btn-danger px-4">Yes, Delete Goal</button>
+                <a asp-action="Index" asp-route-clientId="@Model.ClientID" class="btn btn-outline-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>

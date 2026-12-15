@@ -1,0 +1,72 @@
+@model FitnessGoal
+@{
+    ViewData["Title"] = $"Edit Goal #{Model.GoalID}";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="vc-card p-4 p-md-5">
+            <h2 class="fw-bold mb-1">Edit Fitness Goal</h2>
+            <p class="text-muted small mb-4">Update current progress, target value, deadline, or completion status.</p>
+
+            <form asp-action="Edit" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="GoalID" />
+                <input type="hidden" asp-for="ClientID" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="GoalDescription" class="form-label fw-semibold"></label>
+                    <input asp-for="GoalDescription" class="form-control" />
+                    <span asp-validation-for="GoalDescription" class="field-validation-error"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="CurrentValue" class="form-label fw-semibold"></label>
+                        <input asp-for="CurrentValue" class="form-control" type="number" step="0.1" min="0" />
+                        <span asp-validation-for="CurrentValue" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="TargetValue" class="form-label fw-semibold"></label>
+                        <input asp-for="TargetValue" class="form-control" type="number" step="0.1" min="0.1" />
+                        <span asp-validation-for="TargetValue" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Unit" class="form-label fw-semibold"></label>
+                        <input asp-for="Unit" class="form-control" list="unitSuggestions" />
+                        <datalist id="unitSuggestions">
+                            @foreach (var u in FitnessGoal.SuggestedUnits)
+                            {
+                                <option value="@u"></option>
+                            }
+                        </datalist>
+                        <span asp-validation-for="Unit" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="TargetDate" class="form-label fw-semibold"></label>
+                        <input asp-for="TargetDate" class="form-control" type="date" />
+                        <span asp-validation-for="TargetDate" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Status" class="form-label fw-semibold"></label>
+                        <select asp-for="Status" asp-items="@(ViewData["StatusList"] as SelectList)" class="form-select"></select>
+                        <span asp-validation-for="Status" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-vc px-4">Save Changes</button>
+                    <a asp-action="Index" asp-route-clientId="@Model.ClientID" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
