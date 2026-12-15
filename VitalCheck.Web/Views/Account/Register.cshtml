@@ -1,0 +1,78 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Register Account";
+}
+
+<div class="row justify-content-center py-2">
+    <div class="col-md-8 col-lg-6">
+        <div class="vc-card p-4 p-md-5">
+            <div class="text-center mb-4">
+                <h2 class="fw-bold mb-1">Create VitalCheck Account</h2>
+                <p class="text-muted small mb-0">Choose your role to personalize your workspace</p>
+            </div>
+
+            <form asp-action="Register" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small rounded-3" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label fw-semibold small text-uppercase text-muted"></label>
+                    <input asp-for="FullName" class="form-control" placeholder="e.g., Jane Banda" />
+                    <span asp-validation-for="FullName" class="field-validation-error"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label fw-semibold small text-uppercase text-muted"></label>
+                    <input asp-for="Email" class="form-control" placeholder="jane@example.com" />
+                    <span asp-validation-for="Email" class="field-validation-error"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small text-uppercase text-muted d-block">Select Account Role</label>
+                    <div class="row g-2">
+                        <div class="col-sm-6 vc-role-option">
+                            <input type="radio" name="UserRole" id="roleIndividual" value="Individual"
+                                   checked="@(Model.UserRole != "Instructor")" />
+                            <label for="roleIndividual" class="vc-role-card">
+                                <div class="fw-bold mb-1">Individual User</div>
+                                <div class="small text-muted">Auto-creates your personal health profile for checkups &amp; goals.</div>
+                            </label>
+                        </div>
+                        <div class="col-sm-6 vc-role-option">
+                            <input type="radio" name="UserRole" id="roleInstructor" value="Instructor"
+                                   checked="@(Model.UserRole == "Instructor")" />
+                            <label for="roleInstructor" class="vc-role-card">
+                                <div class="fw-bold mb-1">Fitness Instructor</div>
+                                <div class="small text-muted">Manage a searchable multi-client roster &amp; track client progress.</div>
+                            </label>
+                        </div>
+                    </div>
+                    <span asp-validation-for="UserRole" class="field-validation-error"></span>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="Password" class="form-label fw-semibold small text-uppercase text-muted"></label>
+                        <input asp-for="Password" class="form-control" placeholder="Min. 6 characters" />
+                        <span asp-validation-for="Password" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ConfirmPassword" class="form-label fw-semibold small text-uppercase text-muted"></label>
+                        <input asp-for="ConfirmPassword" class="form-control" placeholder="Repeat password" />
+                        <span asp-validation-for="ConfirmPassword" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-vc w-100 py-2">Create Account</button>
+            </form>
+
+            <div class="text-center small mt-4">
+                Already registered? <a asp-action="Login" class="fw-bold text-decoration-none" style="color:var(--vc-teal-dark);">Sign in here</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
