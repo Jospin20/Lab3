@@ -1,94 +1,87 @@
 # VitalCheck: Health & Fitness Diagnostic
 
-A practical, modern Windows Forms desktop application built in **C#** and **.NET 10** using **Microsoft SQL Server LocalDB** and **ADO.NET**, structured strictly according to the **Model-View-Controller (MVC)** architectural pattern.
+A database-driven **ASP.NET Core MVC (.NET 10)** web application (alongside the original Windows Forms desktop companion) connected to **Microsoft SQL Server LocalDB (`VitalCheckDB`)** via **Entity Framework Core**.
 
 ---
 
-## 🌟 Key Features
+## Key Features
 
-1. **Role-Based User Management & Authentication:**
-   - **Individual Users:** Personal health tracking, automated profile creation, private health records.
-   - **Fitness Instructors:** Multi-client directory, client search, client registration, and active client context switching.
-   - Secure SHA-256 password hashing and parameterized SQL commands.
+1. **Role-Based Authentication & Session Management:**
+   - **Individual Users:** Automatic linked `ClientProfile` creation on registration, personal dashboard, private assessments, and fitness goals.
+   - **Fitness Instructors:** Multi-client directory with search, full client CRUD, and active-client context switching via ASP.NET Core Session.
+   - SHA-256 password hashing, Cookie Authentication, Anti-Forgery tokens, and duplicate email prevention.
 
-2. **Health & Fitness Diagnostic Assessments:**
+2. **Health & Fitness Diagnostic Assessments (Full CRUD):**
    - Evaluates Age, Biological Sex, Height (cm & m), Weight (kg), Physical Activity Level, Daily Sleep Duration (hrs), and Daily Water Intake (L).
-   - Real-time **Body Mass Index (BMI)** calculation: $\text{BMI} = \frac{\text{Weight (kg)}}{[\text{Height (m)}]^2}$.
-   - **Age-Appropriate Rules:** Standard adult classifications (Underweight, Normal, Overweight, Obese) are strictly separated from pediatric/adolescent cases (< 18 years old).
-   - **Rule-Based Wellness Recommendations:** Tailored advice on cardio, strength training, sleep debt recovery, and daily hydration without claiming medical diagnoses.
+   - Real-time **BMI** calculation ($\text{BMI} = \frac{\text{Weight (kg)}}{[\text{Height (m)}]^2}$) with live form preview and server-side recomputation.
+   - **Pediatric Safeguard (`Age < 18`):** Strictly separates children/adolescents from adult WHO BMI categories.
+   - **Mifflin-St Jeor BMR & TDEE**, personalized hydration targets (35 ml/kg), and structured rule-based wellness feedback with a non-medical disclaimer.
+   - Automatic synchronization of latest measurements back to `ClientProfiles` and active weight (`kg`) goals.
 
-3. **Fitness Goals & Milestones:**
-   - Create quantifiable targets (target weight, step counts, workout frequency, sleep goals).
-   - Dynamic progress percentage calculation and overdue deadline alerts.
-   - Update current values and mark goals as completed.
+3. **Fitness Goals & Milestones (Full CRUD):**
+   - Quantifiable targets (target weight, daily steps, sleep duration, workout sessions, water intake).
+   - Status filtering (`All`, `In Progress`, `Completed`, `Cancelled`), progress bars, overdue alerts, and one-click completion.
 
 4. **Progress Tracking & Historical Analytics:**
-   - Historical checkup log in DataGridView.
-   - Delta comparisons: Initial vs Latest weight changes ($\pm\text{kg}$), BMI trends, and lifestyle averages.
-   - Inspection of historical diagnostic feedback for any past assessment.
+   - Initial vs. Latest weight change ($\pm\text{kg}$), BMI trend deltas, sleep & water intake averages, and interactive historical Wellness Report viewer.
 
 ---
 
-## 🏗️ MVC Architecture & Folder Structure
+## Solution Structure
 
 ```text
 d:\Xkl\.NET\Lab3\
-├── VitalCheck.sln                     # Visual Studio Solution File
-├── VitalCheck\
-│   ├── VitalCheck.csproj              # Windows Forms Project Configuration
-│   ├── Program.cs                     # Application Entry Point & Auto-Initialization
-│   │
+├── VitalCheck.sln                         # Visual Studio Solution (Web + Desktop + Tests)
+├── PROJECT_REPORT.md                      # 3–5 Page Project Report (per Student Guide)
+├── EXAMINER_WALKTHROUGH.md                # Presentation Script, Examiner Q&A & Rubric Self-Marking
+├── VitalCheck.Web\                        # ASP.NET Core MVC Web Application (.NET 10 + EF Core)
+│   ├── Program.cs                         # DI, EF Core, Cookie Auth, Session, Auto-Seeding
+│   ├── appsettings.json                   # SQL Server LocalDB Connection String
 │   ├── Data\
-│   │   ├── DatabaseHelper.cs          # ADO.NET Connection & Query Helper (Zero-config setup)
-│   │   └── VitalCheckDB_Schema.sql    # Complete SQL Server Schema Script
-│   │
-│   ├── Models\
-│   │   ├── User.cs                    # User credentials, roles, and session data
-│   │   ├── ClientProfile.cs           # Physical measurements and client demographics
-│   │   ├── Assessment.cs              # Assessment data, BMI logic, and wellness rules
-│   │   └── FitnessGoal.cs             # Fitness targets, deadlines, and progress formulas
-│   │
-│   ├── Controllers\
-│   │   ├── UserController.cs          # Authentication, validation, and profile linkage
-│   │   ├── ClientController.cs        # Instructor client management and search
-│   │   ├── AssessmentController.cs    # Diagnostic evaluation and assessment records
-│   │   └── GoalController.cs          # Goal creation, updates, and completion
-│   │
-│   └── Views\
-│       ├── LoginForm.cs               # Sign in and registration card interface
-│       ├── MainDashboardForm.cs       # Master shell with modern sidebar & header
-│       ├── DashboardControl.cs        # Metric summary cards and latest checkup preview
-│       ├── AssessmentControl.cs       # Diagnostic input form and real-time feedback
-│       ├── GoalsControl.cs            # Goals table, progress updates, and new goal form
-│       ├── ProgressControl.cs         # Historical comparisons and past checkup viewer
-│       └── ClientManagementControl.cs # Instructor client directory and active client picker
+│   │   ├── VitalCheckDbContext.cs         # EF Core DbContext (4 relational tables)
+│   │   ├── DbInitializer.cs               # Auto DB creation + Demo Seed Data
+│   │   └── PasswordHasher.cs              # SHA-256 password hashing
+│   ├── Models\                            # User, ClientProfile, Assessment, FitnessGoal
+│   ├── ViewModels\                        # Login/Register, Dashboard, Progress ViewModels
+│   ├── Controllers\                       # Account, Home, Clients, Assessments, Goals, Progress
+│   └── Views\                             # Shared _Layout + Razor CRUD Views
+├── VitalCheck\                            # Original Windows Forms Desktop Application
+└── VitalCheck.Tests\                      # xUnit Automated Test Suite
 ```
 
 ---
 
-## 🚀 Running the Application
+## Running the ASP.NET Core MVC Application
 
-### Option A: Using Visual Studio
-1. Open `VitalCheck.sln` in **Visual Studio 2022** (or higher).
-2. Set `VitalCheck` as the Startup Project.
-3. Press **F5** (or click **Start Debugging**).
-4. The application will automatically check for SQL Server LocalDB, create the `VitalCheckDB` database and tables if they do not exist, and launch the **Sign In** screen.
+### Option A: Visual Studio
+1. Open `VitalCheck.sln` in **Visual Studio 2022/2026**.
+2. Right-click **`VitalCheck.Web`** and choose **Set as Startup Project**.
+3. Press **F5** (or click **Start**).
+4. On startup, `DbInitializer` automatically creates `VitalCheckDB` in `(localdb)\MSSQLLocalDB` (if needed) and seeds demo accounts and records.
 
-### Option B: Using .NET CLI
+### Option B: .NET CLI
 ```powershell
-cd d:\Xkl\.NET\Lab3\VitalCheck
-dotnet run
+dotnet run --project VitalCheck.Web\VitalCheck.Web.csproj
 ```
+Then open `https://localhost:7142` or `http://localhost:5102`.
 
 ---
 
-## 🗄️ Database Information
+## Demo Credentials (Pre-Seeded)
 
-- **Database Name:** `VitalCheckDB`
+| Role | Email | Password | Seeded Data |
+| :--- | :--- | :--- | :--- |
+| **Fitness Instructor** | `coach@vitalcheck.com` | `Password123` | 3 clients (including a 15-year-old pediatric case), 5 assessments, 4 goals |
+| **Individual User** | `alex@vitalcheck.com` | `Password123` | Linked profile, 2 historical assessments, 2 goals |
+
+---
+
+## Database Schema (`VitalCheckDB`)
+
 - **Engine:** Microsoft SQL Server LocalDB (`(localdb)\MSSQLLocalDB`)
-- **Tables:**
-  - `Users` (Authentication, Role: Individual / Instructor)
-  - `ClientProfiles` (Demographic and physical baseline data)
-  - `Assessments` (Diagnostic checkups, BMI, sleep, water, and feedback)
-  - `FitnessGoals` (Targets, current values, units, status)
-- **Automatic Initialization:** Handled seamlessly by `DatabaseHelper.InitializeDatabase()` on startup.
+- **Tables & Relationships:**
+  - `Users` (`PK: UserID`, `UNIQUE: Email`)
+  - `ClientProfiles` (`PK: ClientID`, `FK: UserID -> Users`, `FK: InstructorID -> Users`)
+  - `Assessments` (`PK: AssessmentID`, `FK: ClientID -> ClientProfiles`, `ON DELETE CASCADE`)
+  - `FitnessGoals` (`PK: GoalID`, `FK: ClientID -> ClientProfiles`, `ON DELETE CASCADE`)
+- **SQL Script:** [VitalCheckDB_Schema.sql](file:///d:/Xkl/.NET/Lab3/VitalCheck/Data/VitalCheckDB_Schema.sql)
