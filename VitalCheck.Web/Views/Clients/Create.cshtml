@@ -1,0 +1,63 @@
+@model ClientProfile
+@{
+    ViewData["Title"] = "Register New Client";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="vc-card p-4 p-md-5">
+            <h2 class="fw-bold mb-1">Register New Client Profile</h2>
+            <p class="text-muted small mb-4">Enter baseline demographic and body measurements for your new client.</p>
+
+            <form asp-action="Create" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label fw-semibold"></label>
+                    <input asp-for="FullName" class="form-control" placeholder="e.g., Thandiwe Mwale" />
+                    <span asp-validation-for="FullName" class="field-validation-error"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Age" class="form-label fw-semibold"></label>
+                        <input asp-for="Age" class="form-control" type="number" min="5" max="120" />
+                        <span asp-validation-for="Age" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Sex" class="form-label fw-semibold"></label>
+                        <select asp-for="Sex" class="form-select">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <span asp-validation-for="Sex" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="Height" class="form-label fw-semibold"></label>
+                        <input asp-for="Height" class="form-control" type="number" step="0.1" min="50" max="260" />
+                        <span asp-validation-for="Height" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Weight" class="form-label fw-semibold"></label>
+                        <input asp-for="Weight" class="form-control" type="number" step="0.1" min="20" max="350" />
+                        <span asp-validation-for="Weight" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-vc px-4">Save Client Profile</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
