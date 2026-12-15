@@ -1,0 +1,120 @@
+@using System.Security.Claims
+@model IEnumerable<FitnessGoal>
+@{
+    ViewData["Title"] = "Fitness Goals";
+    bool isInstructor = User.FindFirstValue(ClaimTypes.Role) == "Instructor";
+    var clients = ViewData["Clients"] as List<ClientProfile> ?? new();
+    var activeClient = ViewData["ActiveClient"] as ClientProfile;
+    string statusFilter = ViewData["StatusFilter"]?.ToString() ?? "All";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Fitness Goals &amp; Milestones</h2>
+        <p class="text-muted mb-0">
+            @(activeClient != null
+                ? $"Quantifiable wellness targets for {activeClient.FullName}."
+                : "Select or create a client profile to manage fitness goals.")
+        </p>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        @if (isInstructor && clients.Count > 0)
+        {
+            <form asp-action="Index" method="get" class="d-flex align-items-center gap-2">
+                <input type="hidden" name="status" value="@statusFilter" />
+                <select name="clientId" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="Filter by client">
+                    @foreach (var c in clients)
+                    {
+                        <option value="@c.ClientID" selected="@(activeClient != null && c.ClientID == activeClient.ClientID)">@c.DisplayText</option>
+                    }
+                </select>
+            </form>
+        }
+        <a asp-action="Create" asp-route-clientId="@activeClient?.ClientID" class="btn btn-vc">+ New Goal</a>
+    </div>
+</div>
+
+<!-- Status Filter Tabs -->
+<div class="mb-3 d-flex flex-wrap gap-2">
+    @foreach (var st in new[] { "All", "In Progress", "Completed", "Cancelled" })
+    {
+        <a asp-action="Index" asp-route-clientId="@activeClient?.ClientID" asp-route-status="@st"
+           class="btn btn-sm @(statusFilter == st ? "btn-vc" : "btn-outline-secondary")">@st</a>
+    }
+</div>
+
+<div class="vc-card p-3 p-md-4">
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <h5 class="fw-bold mb-2">No fitness goals found</h5>
+            <p class="text-muted mb-3">Create measurable goals for weight, daily steps, workouts, sleep, or water intake.</p>
+            <a asp-action="Create" asp-route-clientId="@activeClient?.ClientID" class="btn btn-vc">+ Create First Goal</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle vc-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Goal Description</th>
+                        <th>Progress</th>
+                        <th>Target Date</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        int pct = item.CalculateProgressPercentage();
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@item.GoalDescription</div>
+                                <div class="small text-muted">@item.CurrentValue / @item.TargetValue @item.Unit</div>
+                            </td>
+                            <td style="min-width:170px;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress flex-grow-1" style="height: 8px;">
+                                        <div class="progress-bar @(item.Status == "Completed" ? "bg-success" : item.IsOverdue ? "bg-danger" : "bg-info")"
+                                             role="progressbar" style="width: @pct%;"></div>
+                                    </div>
+                                    <span class="small fw-semibold">@pct%</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div>@item.TargetDate.ToString("yyyy-MM-dd")</div>
+                                @if (item.IsOverdue)
+                                {
+                                    <span class="badge bg-danger">Overdue (@Math.Abs(item.DaysRemaining)d)</span>
+                                }
+                                else if (item.Status == "In Progress")
+                                {
+                                    <span class="small text-muted">@item.DaysRemaining day(s) left</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge @(item.Status == "Completed" ? "bg-success" : item.Status == "Cancelled" ? "bg-secondary" : "bg-primary")">
+                                    @item.Status
+                                </span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                @if (item.Status == "In Progress")
+                                {
+                                    <form asp-action="MarkCompleted" asp-route-id="@item.GoalID" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-success">Complete</button>
+                                    </form>
+                                }
+                                <a asp-action="Details" asp-route-id="@item.GoalID" class="btn btn-sm btn-outline-secondary">Details</a>
+                                <a asp-action="Edit" asp-route-id="@item.GoalID" class="btn btn-sm btn-outline-vc">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@item.GoalID" class="btn btn-sm btn-outline-danger">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,66 @@
+@model FitnessGoal
+@{
+    ViewData["Title"] = $"Goal Details #{Model.GoalID}";
+    int pct = Model.CalculateProgressPercentage();
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="vc-card p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                    <span class="badge @(Model.Status == "Completed" ? "bg-success" : Model.IsOverdue ? "bg-danger" : "bg-primary") mb-2">@Model.Status</span>
+                    <h2 class="fw-bold mb-1">@Model.GoalDescription</h2>
+                    <p class="text-muted small mb-0">Client: <strong>@(Model.ClientProfile?.FullName ?? $"#{Model.ClientID}")</strong></p>
+                </div>
+                <a asp-action="Index" asp-route-clientId="@Model.ClientID" class="btn btn-sm btn-light border">&larr; Back</a>
+            </div>
+
+            <div class="bg-light rounded-3 p-4 mb-4">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="fw-semibold">Progress: @Model.CurrentValue / @Model.TargetValue @Model.Unit</span>
+                    <span class="fw-bold">@pct%</span>
+                </div>
+                <div class="progress" style="height: 12px;">
+                    <div class="progress-bar @(Model.Status == "Completed" ? "bg-success" : "bg-info")" style="width: @pct%;"></div>
+                </div>
+            </div>
+
+            <dl class="row mb-4">
+                <dt class="col-sm-4">Target Value</dt>
+                <dd class="col-sm-8">@Model.TargetValue @Model.Unit</dd>
+
+                <dt class="col-sm-4">Current Value</dt>
+                <dd class="col-sm-8">@Model.CurrentValue @Model.Unit</dd>
+
+                <dt class="col-sm-4">Target Date</dt>
+                <dd class="col-sm-8">
+                    @Model.TargetDate.ToString("yyyy-MM-dd")
+                    @if (Model.IsOverdue)
+                    {
+                        <span class="badge bg-danger ms-1">Overdue</span>
+                    }
+                    else if (Model.Status == "In Progress")
+                    {
+                        <span class="text-muted small ms-1">(@Model.DaysRemaining days remaining)</span>
+                    }
+                </dd>
+
+                <dt class="col-sm-4">Date Created</dt>
+                <dd class="col-sm-8">@Model.DateCreated.ToString("yyyy-MM-dd HH:mm")</dd>
+            </dl>
+
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-action="Edit" asp-route-id="@Model.GoalID" class="btn btn-vc">Edit Goal</a>
+                @if (Model.Status == "In Progress")
+                {
+                    <form asp-action="MarkCompleted" asp-route-id="@Model.GoalID" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-success">Mark Completed</button>
+                    </form>
+                }
+                <a asp-action="Delete" asp-route-id="@Model.GoalID" class="btn btn-outline-danger">Delete</a>
+            </div>
+        </div>
+    </div>
+</div>
