@@ -1,0 +1,490 @@
+/* ==========================================================================
+   VitalCheck: Clinical Wellness & Precision Diagnostic Theme
+   ========================================================================== */
+
+:root {
+    --vc-ink: #0b1320;
+    --vc-slate: #475569;
+    --vc-muted: #64748b;
+    --vc-bg: #eef4f6;
+    --vc-surface: #ffffff;
+    --vc-border: #dce6ec;
+
+    --vc-teal: #0d9488;
+    --vc-teal-bright: #14b8a6;
+    --vc-teal-dark: #0f766e;
+    --vc-teal-soft: #ccfbf1;
+    --vc-emerald: #10b981;
+
+    --vc-under: #3b82f6;
+    --vc-normal: #10b981;
+    --vc-over: #f59e0b;
+    --vc-obese: #ef4444;
+    --vc-pediatric: #7c3aed;
+
+    --vc-shadow-sm: 0 2px 8px rgba(11, 19, 32, 0.045);
+    --vc-shadow-md: 0 10px 28px rgba(11, 19, 32, 0.075);
+    --vc-shadow-lg: 0 18px 42px rgba(7, 25, 32, 0.16);
+    --vc-radius: 1rem;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--vc-bg);
+    background-image:
+        radial-gradient(at 0% 0%, rgba(20, 184, 166, 0.08) 0px, transparent 45%),
+        radial-gradient(at 100% 10%, rgba(14, 116, 144, 0.07) 0px, transparent 40%);
+    background-attachment: fixed;
+    color: var(--vc-ink);
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+}
+
+main {
+    flex: 1;
+}
+
+/* ==========================================================================
+   Navbar & Brand Pulse Emblem
+   ========================================================================== */
+.vc-navbar {
+    background: linear-gradient(125deg, #07161b 0%, #0b2b30 52%, #0e4a47 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 4px 20px rgba(7, 22, 27, 0.18);
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+    backdrop-filter: blur(12px);
+}
+
+.vc-brand-emblem {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.24), 0 6px 14px rgba(13, 148, 136, 0.35);
+    flex-shrink: 0;
+}
+
+.vc-brand-text {
+    font-weight: 800;
+    font-size: 1.18rem;
+    letter-spacing: -0.025em;
+    color: #ffffff;
+    line-height: 1.05;
+}
+
+.vc-brand-sub {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(204, 251, 241, 0.78);
+    font-weight: 600;
+}
+
+.vc-navbar .nav-link {
+    color: rgba(255, 255, 255, 0.78) !important;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.5rem 0.9rem !important;
+    border-radius: 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: all 0.18s ease;
+}
+
+.vc-navbar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.11);
+    color: #ffffff !important;
+    transform: translateY(-1px);
+}
+
+.vc-navbar .nav-link.active {
+    background: linear-gradient(135deg, rgba(20, 184, 166, 0.32), rgba(13, 148, 136, 0.22));
+    color: #ffffff !important;
+    box-shadow: inset 0 0 0 1px rgba(94, 234, 212, 0.35);
+}
+
+.vc-user-pill {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    padding: 0.3rem 0.85rem 0.3rem 0.45rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: #ffffff;
+}
+
+.vc-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2dd4bf, #0d9488);
+    color: #042f2e;
+    font-weight: 800;
+    font-size: 0.76rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+.btn-vc {
+    background: linear-gradient(135deg, var(--vc-teal-bright) 0%, var(--vc-teal-dark) 100%);
+    border: none;
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 0.65rem;
+    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+    transition: all 0.18s ease;
+}
+
+.btn-vc:hover {
+    background: linear-gradient(135deg, #0d9488 0%, #115e59 100%);
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(13, 148, 136, 0.35);
+}
+
+.btn-outline-vc {
+    border: 1.5px solid var(--vc-teal);
+    color: var(--vc-teal-dark);
+    font-weight: 600;
+    border-radius: 0.65rem;
+    background: transparent;
+    transition: all 0.18s ease;
+}
+
+.btn-outline-vc:hover {
+    background-color: var(--vc-teal);
+    border-color: var(--vc-teal);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   Hero & Glass Surfaces
+   ========================================================================== */
+.vc-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(130deg, #07161b 0%, #0b2d34 48%, #0f524c 100%);
+    color: #ffffff;
+    border-radius: 1.35rem;
+    padding: 3rem 2.5rem;
+    box-shadow: var(--vc-shadow-lg);
+}
+
+.vc-hero::before {
+    content: "";
+    position: absolute;
+    top: -110px;
+    right: -90px;
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(45, 212, 191, 0.28) 0%, rgba(45, 212, 191, 0) 70%);
+    pointer-events: none;
+}
+
+.vc-hero::after {
+    content: "";
+    position: absolute;
+    bottom: -120px;
+    left: 18%;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, rgba(56, 189, 248, 0) 70%);
+    pointer-events: none;
+}
+
+.vc-hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+.vc-glass-panel {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 1.1rem;
+    backdrop-filter: blur(14px);
+    padding: 1.5rem;
+}
+
+/* ==========================================================================
+   Cards & Stat Tiles
+   ========================================================================== */
+.vc-card {
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: var(--vc-radius);
+    box-shadow: var(--vc-shadow-sm);
+    transition: box-shadow 0.2s ease;
+}
+
+.vc-card:hover {
+    box-shadow: var(--vc-shadow-md);
+}
+
+.vc-stat-card {
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: var(--vc-radius);
+    padding: 1.3rem 1.35rem;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--vc-shadow-sm);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vc-stat-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--vc-teal-bright), #0284c7);
+}
+
+.vc-stat-card.accent-emerald::before { background: linear-gradient(90deg, #10b981, #0d9488); }
+.vc-stat-card.accent-sky::before     { background: linear-gradient(90deg, #0ea5e9, #3b82f6); }
+.vc-stat-card.accent-amber::before   { background: linear-gradient(90deg, #f59e0b, #ea580c); }
+.vc-stat-card.accent-violet::before  { background: linear-gradient(90deg, #8b5cf6, #6366f1); }
+
+.vc-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--vc-shadow-md);
+}
+
+.vc-icon-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.vc-icon-teal   { background: #ccfbf1; color: #0f766e; }
+.vc-icon-sky    { background: #e0f2fe; color: #0369a1; }
+.vc-icon-amber  { background: #fef3c7; color: #b45309; }
+.vc-icon-violet { background: #ede9fe; color: #6d28d9; }
+.vc-icon-rose   { background: #ffe4e6; color: #be123c; }
+
+/* ==========================================================================
+   WHO BMI Spectrum Gauge
+   ========================================================================== */
+.vc-bmi-gauge-wrap {
+    padding: 0.75rem 0 0.25rem;
+}
+
+.vc-bmi-track {
+    position: relative;
+    height: 12px;
+    border-radius: 999px;
+    display: flex;
+    overflow: visible;
+    background: #e2e8f0;
+}
+
+.vc-bmi-seg {
+    height: 100%;
+}
+.vc-bmi-seg-under  { width: 22%; background: linear-gradient(90deg, #60a5fa, #3b82f6); border-radius: 999px 0 0 999px; }
+.vc-bmi-seg-normal { width: 28%; background: linear-gradient(90deg, #34d399, #10b981); }
+.vc-bmi-seg-over   { width: 22%; background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+.vc-bmi-seg-obese  { width: 28%; background: linear-gradient(90deg, #f87171, #dc2626); border-radius: 0 999px 999px 0; }
+
+.vc-bmi-pin {
+    position: absolute;
+    top: -6px;
+    width: 24px;
+    height: 24px;
+    margin-left: -12px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 4px solid var(--vc-ink);
+    box-shadow: 0 3px 10px rgba(11, 19, 32, 0.32);
+    transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vc-bmi-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--vc-muted);
+    font-weight: 600;
+    margin-top: 0.55rem;
+}
+
+.vc-pediatric-banner {
+    background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+    border: 1px solid #c4b5fd;
+    border-left: 4px solid #7c3aed;
+    color: #4c1d95;
+    border-radius: 0.75rem;
+    padding: 0.85rem 1rem;
+    font-size: 0.86rem;
+}
+
+/* ==========================================================================
+   Badges, Tables, Reports, Role Selector Cards
+   ========================================================================== */
+.badge-bmi-normal    { background-color: #dcfce7; color: #166534; border: 1px solid #bbf7d0; font-weight: 600; }
+.badge-bmi-under     { background-color: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; font-weight: 600; }
+.badge-bmi-over      { background-color: #fef3c7; color: #92400e; border: 1px solid #fde68a; font-weight: 600; }
+.badge-bmi-obese     { background-color: #fee2e2; color: #991b1b; border: 1px solid #fecaca; font-weight: 600; }
+.badge-bmi-pediatric { background-color: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe; font-weight: 600; }
+
+.vc-table thead th {
+    background-color: #f4f8fa;
+    color: #334155;
+    font-weight: 700;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 2px solid #dbe6ec;
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
+}
+
+.vc-table tbody tr {
+    transition: background-color 0.14s ease;
+}
+
+.vc-table tbody tr:hover {
+    background-color: #f8fbfc;
+}
+
+.vc-report-box {
+    background: linear-gradient(180deg, #f8fbfc 0%, #ffffff 100%);
+    border: 1px solid #d5e2e9;
+    border-left: 4px solid var(--vc-teal);
+    border-radius: 0.85rem;
+    padding: 1.4rem 1.5rem;
+    white-space: pre-wrap;
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.68;
+    color: #1e293b;
+}
+
+/* Live pulse dot for DB status */
+.vc-pulse-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #10b981;
+    display: inline-block;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    animation: vcPulse 2s infinite;
+}
+
+.vc-pulse-dot.offline {
+    background-color: #ef4444;
+    animation: none;
+}
+
+@keyframes vcPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+    70%  { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+/* Clickable role selector cards on Register */
+.vc-role-option input[type="radio"] {
+    display: none;
+}
+
+.vc-role-card {
+    border: 2px solid var(--vc-border);
+    border-radius: 0.85rem;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    background: #ffffff;
+    height: 100%;
+    display: block;
+}
+
+.vc-role-option input[type="radio"]:checked + .vc-role-card {
+    border-color: var(--vc-teal);
+    background: #f0fdfa;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+}
+
+/* Preset pill chips */
+.vc-chip {
+    border: 1px solid var(--vc-border);
+    background: #f8fafc;
+    color: #334155;
+    border-radius: 999px;
+    padding: 0.32rem 0.8rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.vc-chip:hover {
+    border-color: var(--vc-teal);
+    background: #f0fdfa;
+    color: var(--vc-teal-dark);
+}
+
+/* Forms & Validation */
+.form-control, .form-select {
+    border-color: #cbd5e1;
+    border-radius: 0.65rem;
+    padding: 0.58rem 0.85rem;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--vc-teal);
+    box-shadow: 0 0 0 0.22rem rgba(13, 148, 136, 0.18);
+}
+
+.field-validation-error {
+    color: #dc2626;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-top: 0.2rem;
+    display: block;
+}
+
+.input-validation-error {
+    border-color: #dc2626 !important;
+}
+
+.vc-footer {
+    background: rgba(255, 255, 255, 0.92);
+    border-top: 1px solid var(--vc-border);
+    color: var(--vc-slate);
+    font-size: 0.86rem;
+}
+
+/* Subtle page entrance animation */
+.vc-fade-in {
+    animation: vcFadeUp 0.28s ease-out;
+}
+
+@keyframes vcFadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
