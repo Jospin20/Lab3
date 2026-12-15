@@ -1,0 +1,90 @@
+@using System.Security.Claims
+@model IEnumerable<Assessment>
+@{
+    ViewData["Title"] = "Health Assessments";
+    bool isInstructor = User.FindFirstValue(ClaimTypes.Role) == "Instructor";
+    var clients = ViewData["Clients"] as List<ClientProfile> ?? new();
+    var activeClient = ViewData["ActiveClient"] as ClientProfile;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Health &amp; Fitness Assessments</h2>
+        <p class="text-muted mb-0">
+            @(activeClient != null
+                ? $"Diagnostic checkups for {activeClient.FullName} (Age {activeClient.Age}, {activeClient.Sex})."
+                : "Select or create a client profile to log diagnostic checkups.")
+        </p>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        @if (isInstructor && clients.Count > 0)
+        {
+            <form asp-action="Index" method="get" class="d-flex align-items-center gap-2">
+                <select name="clientId" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="Filter by client">
+                    @foreach (var c in clients)
+                    {
+                        <option value="@c.ClientID" selected="@(activeClient != null && c.ClientID == activeClient.ClientID)">@c.DisplayText</option>
+                    }
+                </select>
+            </form>
+        }
+        <a asp-action="Create" asp-route-clientId="@activeClient?.ClientID" class="btn btn-vc">+ New Assessment</a>
+    </div>
+</div>
+
+<div class="vc-card p-3 p-md-4">
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <h5 class="fw-bold mb-2">No assessments recorded yet</h5>
+            <p class="text-muted mb-3">Run a diagnostic checkup to calculate BMI, BMR, TDEE, and personalized wellness guidance.</p>
+            <a asp-action="Create" asp-route-clientId="@activeClient?.ClientID" class="btn btn-vc">+ Run First Assessment</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle vc-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Age</th>
+                        <th>Height / Weight</th>
+                        <th>BMI</th>
+                        <th>Classification</th>
+                        <th>Activity</th>
+                        <th>Sleep / Water</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        string badgeClass = item.BMICategory switch
+                        {
+                            "Normal weight" => "badge-bmi-normal",
+                            "Underweight" => "badge-bmi-under",
+                            "Overweight" => "badge-bmi-over",
+                            "Obese" => "badge-bmi-obese",
+                            _ => "badge-bmi-pediatric"
+                        };
+                        <tr>
+                            <td>@item.AssessmentDate.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@item.Age</td>
+                            <td>@item.Height.ToString("F1") cm / @item.Weight.ToString("F1") kg</td>
+                            <td class="fw-bold">@item.BMI.ToString("F1")</td>
+                            <td><span class="badge @badgeClass">@item.BMICategory</span></td>
+                            <td>@item.ActivityLevel</td>
+                            <td>@item.SleepHours.ToString("F1") h &middot; @item.WaterIntake.ToString("F1") L</td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Details" asp-route-id="@item.AssessmentID" class="btn btn-sm btn-outline-secondary">Report</a>
+                                <a asp-action="Edit" asp-route-id="@item.AssessmentID" class="btn btn-sm btn-outline-vc">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@item.AssessmentID" class="btn btn-sm btn-outline-danger">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

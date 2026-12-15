@@ -1,0 +1,77 @@
+@model Assessment
+@{
+    ViewData["Title"] = $"Assessment Report #{Model.AssessmentID}";
+    string sex = Model.ClientProfile?.Sex ?? "Male";
+    int bmr = Assessment.CalculateBMR(Model.Weight, Model.Height, Model.Age, sex);
+    int tdee = Assessment.CalculateTDEE(bmr, Model.ActivityLevel);
+    decimal recWater = Assessment.CalculateRecommendedWater(Model.Weight);
+    Assessment.CalculateIdealWeightRange(Model.Height, out decimal minWeight, out decimal maxWeight);
+    string badgeClass = Model.BMICategory switch
+    {
+        "Normal weight" => "badge-bmi-normal",
+        "Underweight" => "badge-bmi-under",
+        "Overweight" => "badge-bmi-over",
+        "Obese" => "badge-bmi-obese",
+        _ => "badge-bmi-pediatric"
+    };
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <span class="badge @badgeClass mb-2 px-3 py-2">@Model.BMICategory</span>
+        <h2 class="fw-bold mb-1">Diagnostic Assessment Report</h2>
+        <p class="text-muted mb-0">
+            Client: <strong>@(Model.ClientProfile?.FullName ?? $"#{Model.ClientID}")</strong> &middot;
+            Recorded @Model.AssessmentDate.ToString("yyyy-MM-dd HH:mm")
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.AssessmentID" class="btn btn-outline-vc btn-sm">Edit</a>
+        <a asp-action="Delete" asp-route-id="@Model.AssessmentID" class="btn btn-outline-danger btn-sm">Delete</a>
+        <a asp-action="Index" asp-route-clientId="@Model.ClientID" class="btn btn-light border btn-sm">&larr; Back to Assessments</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="vc-stat-card accent-emerald">
+            <div class="small text-muted text-uppercase fw-bold">Body Mass Index</div>
+            <div class="display-6 fw-bold my-1">@Model.BMI.ToString("F1")</div>
+            <span class="badge @badgeClass">@Model.BMICategory</span>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="vc-stat-card accent-sky">
+            <div class="small text-muted text-uppercase fw-bold">Measurements</div>
+            <div class="h4 fw-bold my-1">@Model.Weight.ToString("F1") kg &middot; @Model.Height.ToString("F1") cm</div>
+            <div class="small text-muted">
+                @(Model.Age >= 18 ? $"WHO healthy range: {minWeight:F1}–{maxWeight:F1} kg" : $"Age {Model.Age} (Pediatric case)")
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="vc-stat-card accent-amber">
+            <div class="small text-muted text-uppercase fw-bold">Metabolic Energy</div>
+            <div class="h4 fw-bold my-1">@tdee.ToString("N0") kcal/day</div>
+            <div class="small text-muted">BMR: @bmr.ToString("N0") kcal &middot; @Model.ActivityLevel</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="vc-stat-card accent-violet">
+            <div class="small text-muted text-uppercase fw-bold">Daily Lifestyle</div>
+            <div class="h4 fw-bold my-1">@Model.SleepHours.ToString("F1") hrs sleep</div>
+            <div class="small text-muted">Water: @Model.WaterIntake.ToString("F1") L (Target: @recWater.ToString("F1") L)</div>
+        </div>
+    </div>
+</div>
+
+<!-- Visual WHO BMI Gauge -->
+<div class="vc-card p-4 mb-4">
+    <h6 class="fw-bold mb-1">BMI Spectrum Positioning</h6>
+    <partial name="_BmiGauge" model="(Model.BMI, Model.Age, Model.BMICategory)" />
+</div>
+
+<div class="vc-card p-4">
+    <h5 class="fw-bold mb-3">Rule-Based Wellness &amp; Diagnostic Guidance</h5>
+    <div class="vc-report-box">@Model.Feedback</div>
+</div>
