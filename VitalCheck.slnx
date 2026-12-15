@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="VitalCheck.Web/VitalCheck.Web.csproj" />
   <Project Path="VitalCheck/VitalCheck.csproj" />
+  <Project Path="VitalCheck.Tests/VitalCheck.Tests.csproj" />
 </Solution>
