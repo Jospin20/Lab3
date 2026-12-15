@@ -1,0 +1,224 @@
+@using System.Globalization
+@using System.Security.Claims
+@model ProgressViewModel
+@{
+    ViewData["Title"] = "Progress & Historical Analytics";
+    bool isInstructor = User.FindFirstValue(ClaimTypes.Role) == "Instructor";
+    var chronological = Model.Assessments.OrderBy(a => a.AssessmentDate).ToList();
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Progress Tracking &amp; Historical Analytics</h2>
+        <p class="text-muted mb-0">
+            @(Model.ActiveClient != null
+                ? $"Longitudinal weight, BMI, and lifestyle trends for {Model.ActiveClient.FullName}."
+                : "Select a client profile to analyze historical checkups.")
+        </p>
+    </div>
+
+    @if (isInstructor && Model.AvailableClients.Count > 0)
+    {
+        <form asp-action="Index" method="get" class="d-flex align-items-center gap-2">
+            <select name="clientId" class="form-select form-select-sm shadow-sm" onchange="this.form.submit()" aria-label="Select client">
+                @foreach (var c in Model.AvailableClients)
+                {
+                    <option value="@c.ClientID" selected="@(Model.ActiveClient != null && c.ClientID == Model.ActiveClient.ClientID)">@c.DisplayText</option>
+                }
+            </select>
+        </form>
+    }
+</div>
+
+@if (Model.ActiveClient == null || Model.TotalAssessments == 0)
+{
+    <div class="vc-card p-5 text-center">
+        <h5 class="fw-bold mb-2">No historical assessment data yet</h5>
+        <p class="text-muted mb-3">Complete at least one health assessment to begin tracking progress and weight/BMI trends.</p>
+        <a asp-controller="Assessments" asp-action="Create" class="btn btn-vc">+ Run Health Assessment</a>
+    </div>
+}
+else
+{
+    <!-- Summary Analytics Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="vc-stat-card accent-emerald">
+                <div class="small text-muted text-uppercase fw-bold">Total Checkups</div>
+                <div class="display-6 fw-bold mt-1">@Model.TotalAssessments</div>
+                <div class="small text-muted">Latest: @Model.Assessments.First().AssessmentDate.ToString("yyyy-MM-dd")</div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="vc-stat-card accent-sky">
+                <div class="small text-muted text-uppercase fw-bold">Weight Delta</div>
+                @if (Model.WeightDelta.HasValue)
+                {
+                    string sign = Model.WeightDelta.Value > 0 ? "+" : "";
+                    <div class="display-6 fw-bold mt-1 @(Model.WeightDelta.Value <= 0 ? "text-success" : "text-warning")">
+                        @($"{sign}{Model.WeightDelta.Value:F1} kg")
+                    </div>
+                    <div class="small text-muted">@Model.Assessments.Last().Weight.ToString("F1") &rarr; @Model.Assessments.First().Weight.ToString("F1") kg</div>
+                }
+                else
+                {
+                    <div class="h5 fw-bold text-muted mt-2">Need 2+ checkups</div>
+                }
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="vc-stat-card accent-amber">
+                <div class="small text-muted text-uppercase fw-bold">BMI Delta</div>
+                @if (Model.BmiDelta.HasValue)
+                {
+                    string sign = Model.BmiDelta.Value > 0 ? "+" : "";
+                    <div class="display-6 fw-bold mt-1">@($"{sign}{Model.BmiDelta.Value:F1}")</div>
+                    <div class="small text-muted">@Model.Assessments.Last().BMI.ToString("F1") &rarr; @Model.Assessments.First().BMI.ToString("F1")</div>
+                }
+                else
+                {
+                    <div class="h5 fw-bold text-muted mt-2">Need 2+ checkups</div>
+                }
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="vc-stat-card accent-violet">
+                <div class="small text-muted text-uppercase fw-bold">Lifestyle Averages</div>
+                <div class="h4 fw-bold mt-1">@Model.AverageSleep.ToString("F1") hrs sleep</div>
+                <div class="small text-muted">Avg Water: @Model.AverageWater.ToString("F1") L/day</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Responsive Offline-Safe SVG Trend Chart -->
+    @if (chronological.Count >= 2)
+    {
+        double svgW = 760, svgH = 220, padL = 52, padR = 28, padT = 24, padB = 38;
+        double plotW = svgW - padL - padR;
+        double plotH = svgH - padT - padB;
+
+        double minW = (double)chronological.Min(a => a.Weight) - 2.5;
+        double maxW = (double)chronological.Max(a => a.Weight) + 2.5;
+        if (Math.Abs(maxW - minW) < 1) { minW -= 2; maxW += 2; }
+
+        var pts = new List<(double x, double y, Assessment item)>();
+        for (int i = 0; i < chronological.Count; i++)
+        {
+            double x = padL + (chronological.Count == 1 ? plotW / 2 : (i / (double)(chronological.Count - 1)) * plotW);
+            double norm = ((double)chronological[i].Weight - minW) / (maxW - minW);
+            double y = padT + plotH - (norm * plotH);
+            pts.Add((x, y, chronological[i]));
+        }
+
+        string linePoints = string.Join(" ", pts.Select(p => $"{p.x.ToString("F1", CultureInfo.InvariantCulture)},{p.y.ToString("F1", CultureInfo.InvariantCulture)}"));
+        string areaPoints = $"{padL.ToString("F1", CultureInfo.InvariantCulture)},{(padT + plotH).ToString("F1", CultureInfo.InvariantCulture)} {linePoints} {pts.Last().x.ToString("F1", CultureInfo.InvariantCulture)},{(padT + plotH).ToString("F1", CultureInfo.InvariantCulture)}";
+
+        <div class="vc-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="fw-bold mb-0">Body Weight Progression Trend (kg)</h5>
+                    <div class="small text-muted">Chronological checkup trajectory across @chronological.Count recorded assessments</div>
+                </div>
+                <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill">Interactive SVG Chart</span>
+            </div>
+
+            <div class="w-100 overflow-auto">
+                <svg viewBox="0 0 760 220" class="w-100" style="max-height:240px; min-width:480px;" role="img" aria-label="Weight progression line chart">
+                    <defs>
+                        <linearGradient id="vcTrendFill" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.32" />
+                            <stop offset="100%" stop-color="#14b8a6" stop-opacity="0.02" />
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Horizontal Grid Lines -->
+                    @for (int g = 0; g <= 3; g++)
+                    {
+                        double gy = padT + (plotH * g / 3.0);
+                        double val = maxW - ((maxW - minW) * g / 3.0);
+                        <line x1="@padL" y1="@gy.ToString("F1", CultureInfo.InvariantCulture)" x2="@(svgW - padR)" y2="@gy.ToString("F1", CultureInfo.InvariantCulture)" stroke="#e2e8f0" stroke-dasharray="4 4" />
+                        @:<text x="@(padL - 8)" y="@((gy + 4).ToString("F1", CultureInfo.InvariantCulture))" text-anchor="end" font-size="11" fill="#64748b">@val.ToString("F1")</text>
+                    }
+
+                    <!-- Area Fill & Trend Line -->
+                    <polygon points="@areaPoints" fill="url(#vcTrendFill)" />
+                    <polyline points="@linePoints" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+
+                    <!-- Data Points & Labels -->
+                    @foreach (var p in pts)
+                    {
+                        string xs = p.x.ToString("F1", CultureInfo.InvariantCulture);
+                        string ys = p.y.ToString("F1", CultureInfo.InvariantCulture);
+                        string yLabel = (p.y - 11).ToString("F1", CultureInfo.InvariantCulture);
+                        string yDate = (svgH - 12).ToString("F1", CultureInfo.InvariantCulture);
+                        <circle cx="@xs" cy="@ys" r="5.5" fill="#ffffff" stroke="#0d9488" stroke-width="3">
+                            <title>@p.item.AssessmentDate.ToString("yyyy-MM-dd"): @p.item.Weight.ToString("F1") kg (BMI @p.item.BMI.ToString("F1"))</title>
+                        </circle>
+                        @:<text x="@xs" y="@yLabel" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">@p.item.Weight.ToString("F1") kg</text>
+                        @:<text x="@xs" y="@yDate" text-anchor="middle" font-size="11" fill="#64748b">@p.item.AssessmentDate.ToString("MMM dd")</text>
+                    }
+                </svg>
+            </div>
+        </div>
+    }
+
+    <div class="row g-4">
+        <!-- History Table -->
+        <div class="col-lg-6">
+            <div class="vc-card p-4 h-100">
+                <h5 class="fw-bold mb-3">Assessment History</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle vc-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Weight</th>
+                                <th>BMI</th>
+                                <th>Category</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in Model.Assessments)
+                            {
+                                bool isSelected = Model.SelectedAssessment?.AssessmentID == a.AssessmentID;
+                                <tr class="@(isSelected ? "table-success bg-opacity-25" : "")">
+                                    <td class="text-nowrap">@a.AssessmentDate.ToString("yyyy-MM-dd")</td>
+                                    <td>@a.Weight.ToString("F1") kg</td>
+                                    <td class="fw-bold">@a.BMI.ToString("F1")</td>
+                                    <td>@a.BMICategory</td>
+                                    <td class="text-end">
+                                        <a asp-action="Index" asp-route-clientId="@Model.ActiveClient.ClientID" asp-route-assessmentId="@a.AssessmentID"
+                                           class="btn btn-sm @(isSelected ? "btn-vc" : "btn-outline-vc")">
+                                            @(isSelected ? "Viewing" : "Inspect")
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stored Wellness Feedback -->
+        <div class="col-lg-6">
+            <div class="vc-card p-4 h-100">
+                <h5 class="fw-bold mb-2">
+                    Stored Wellness Report
+                    @if (Model.SelectedAssessment != null)
+                    {
+                        <span class="small text-muted fw-normal">(@Model.SelectedAssessment.AssessmentDate.ToString("yyyy-MM-dd"))</span>
+                    }
+                </h5>
+                @if (Model.SelectedAssessment != null)
+                {
+                    <div class="vc-report-box">@Model.SelectedAssessment.Feedback</div>
+                }
+            </div>
+        </div>
+    </div>
+}
