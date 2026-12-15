@@ -1,0 +1,104 @@
+@{
+    ViewData["Title"] = "About & System Status";
+    bool dbConnected = ViewData["DbConnected"] as bool? ?? false;
+    int usersCount = ViewData["UsersCount"] as int? ?? 0;
+    int clientsCount = ViewData["ClientsCount"] as int? ?? 0;
+    int assessmentsCount = ViewData["AssessmentsCount"] as int? ?? 0;
+    int goalsCount = ViewData["GoalsCount"] as int? ?? 0;
+}
+
+<!-- Live Database Connectivity Banner -->
+<div class="vc-card p-4 mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-6">
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="vc-pulse-dot @(dbConnected ? "" : "offline")"></span>
+                <span class="fw-bold text-uppercase small" style="color:@(dbConnected ? "#0f766e" : "#dc2626"); letter-spacing:0.05em;">
+                    @(dbConnected ? "Database Connected & Healthy" : "Database Connection Unavailable")
+                </span>
+            </div>
+            <h4 class="fw-bold mb-1">Microsoft SQL Server LocalDB &mdash; <code>VitalCheckDB</code></h4>
+            <p class="small text-muted mb-0">
+                Accessed exclusively via Entity Framework Core (<code>VitalCheckDbContext</code>) using parameterized queries configured in <code>appsettings.json</code>.
+            </p>
+        </div>
+        <div class="col-lg-6">
+            <div class="row g-2 text-center">
+                <div class="col-3">
+                    <div class="p-2 bg-light rounded-3 border">
+                        <div class="h4 fw-bold mb-0">@usersCount</div>
+                        <div class="small text-muted">Users</div>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="p-2 bg-light rounded-3 border">
+                        <div class="h4 fw-bold mb-0">@clientsCount</div>
+                        <div class="small text-muted">Clients</div>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="p-2 bg-light rounded-3 border">
+                        <div class="h4 fw-bold mb-0">@assessmentsCount</div>
+                        <div class="small text-muted">Assessments</div>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="p-2 bg-light rounded-3 border">
+                        <div class="h4 fw-bold mb-0">@goalsCount</div>
+                        <div class="small text-muted">Goals</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="vc-card p-4 p-md-5">
+    <span class="badge bg-success-subtle text-success mb-2 px-3 py-2 rounded-pill">Project Identity &amp; Overview</span>
+    <h1 class="fw-bold mb-3">VitalCheck: Health &amp; Fitness Diagnostic</h1>
+    <p class="lead text-muted mb-4">
+        An ASP.NET Core MVC database-driven web application designed to help individuals and fitness instructors record physical measurements,
+        compute clinical wellness metrics, generate structured lifestyle guidance, and track fitness milestones over time.
+    </p>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <h5 class="fw-bold">Problem Statement</h5>
+            <p class="text-muted mb-0">
+                Many individuals and independent fitness coaches rely on scattered spreadsheets or static BMI calculators that do not store
+                historical checkups, mistakenly apply adult BMI ranges to minors under 18, and provide no integrated goal tracking or client management.
+            </p>
+        </div>
+        <div class="col-md-6">
+            <h5 class="fw-bold">Intended Users</h5>
+            <ul class="text-muted mb-0">
+                <li class="mb-1"><strong>Individual Users:</strong> Personal health checkups, BMI/BMR/TDEE diagnostics, goal tracking, and longitudinal progress comparisons.</li>
+                <li><strong>Fitness Instructors:</strong> Multi-client profile management (CRUD), search, active client switching, and centralized client analytics.</li>
+            </ul>
+        </div>
+    </div>
+
+    <hr class="my-4" />
+
+    <h5 class="fw-bold mb-3">Architecture &amp; Technical Highlights</h5>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="p-3 bg-light rounded-3 border h-100">
+                <div class="fw-bold mb-1">ASP.NET Core MVC</div>
+                <div class="small text-muted">Clean separation of Models, ViewModels, Razor Views with a shared layout, and strongly typed Controllers with Anti-Forgery tokens.</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 bg-light rounded-3 border h-100">
+                <div class="fw-bold mb-1">4 Normalized Tables</div>
+                <div class="small text-muted"><code>Users</code>, <code>ClientProfiles</code>, <code>Assessments</code>, and <code>FitnessGoals</code> linked with PKs, FKs, unique Email, and cascade deletes.</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 bg-light rounded-3 border h-100">
+                <div class="fw-bold mb-1">Full CRUD &amp; Validation</div>
+                <div class="small text-muted">Complete Create, Read, Update, and Delete workflows with Data Annotations, client &amp; server validation, and duplicate prevention.</div>
+            </div>
+        </div>
+    </div>
+</div>
