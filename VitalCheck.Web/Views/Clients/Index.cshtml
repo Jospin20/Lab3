@@ -1,0 +1,122 @@
+@using System.Security.Claims
+@model IEnumerable<ClientProfile>
+@{
+    bool isInstructor = User.FindFirstValue(ClaimTypes.Role) == "Instructor";
+    ViewData["Title"] = isInstructor ? "Client Directory" : "My Health Profile";
+    int? activeClientId = ViewData["ActiveClientId"] as int?;
+    var assessmentCounts = ViewData["AssessmentCounts"] as Dictionary<int, int> ?? new();
+    var activeGoalCounts = ViewData["ActiveGoalCounts"] as Dictionary<int, int> ?? new();
+    string searchQuery = ViewData["SearchQuery"]?.ToString() ?? "";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">@(isInstructor ? "Client Directory" : "My Health Profile")</h2>
+        <p class="text-muted mb-0">
+            @(isInstructor
+                ? "Manage your clients' baseline profiles, switch active client context, and view diagnostic history."
+                : "View and maintain your personal physical baseline measurements.")
+        </p>
+    </div>
+    @if (isInstructor)
+    {
+        <a asp-action="Create" class="btn btn-vc">+ Register New Client</a>
+    }
+</div>
+
+@if (isInstructor)
+{
+    <div class="vc-card p-3 mb-4">
+        <form asp-action="Index" method="get" class="row g-2 align-items-center">
+            <div class="col-md-8">
+                <input type="text" name="search" value="@searchQuery" class="form-control"
+                       placeholder="Search clients by full name or sex..." />
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-vc flex-fill">Search</button>
+                @if (!string.IsNullOrWhiteSpace(searchQuery))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+                }
+            </div>
+        </form>
+    </div>
+}
+
+<div class="vc-card p-3 p-md-4">
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <h5 class="fw-bold mb-2">No client profiles found</h5>
+            <p class="text-muted mb-3">
+                @(string.IsNullOrWhiteSpace(searchQuery)
+                    ? "Start by registering a client profile."
+                    : $"No clients matched '{searchQuery}'.")
+            </p>
+            @if (isInstructor)
+            {
+                <a asp-action="Create" class="btn btn-vc">+ Register New Client</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle vc-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Full Name</th>
+                        <th>Age / Sex</th>
+                        <th>Height</th>
+                        <th>Weight</th>
+                        <th>Est. BMI</th>
+                        <th>Checkups</th>
+                        <th>Active Goals</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        bool isActive = activeClientId == item.ClientID;
+                        int aCount = assessmentCounts.GetValueOrDefault(item.ClientID, 0);
+                        int gCount = activeGoalCounts.GetValueOrDefault(item.ClientID, 0);
+                        <tr class="@(isActive && isInstructor ? "table-success bg-opacity-25" : "")">
+                            <td>
+                                <div class="fw-semibold">@item.FullName</div>
+                                @if (isActive && isInstructor)
+                                {
+                                    <span class="badge bg-success">Active Context</span>
+                                }
+                            </td>
+                            <td>@item.Age yrs &middot; @item.Sex</td>
+                            <td>@item.Height.ToString("F1") cm <span class="text-muted small">(@item.HeightInMeters.ToString("F2") m)</span></td>
+                            <td>@item.Weight.ToString("F1") kg</td>
+                            <td>
+                                <span class="fw-semibold">@item.CurrentBmi.ToString("F1")</span>
+                                <div class="small text-muted">@item.CurrentBmiCategory</div>
+                            </td>
+                            <td>@aCount</td>
+                            <td>@gCount</td>
+                            <td class="text-end text-nowrap">
+                                @if (isInstructor && !isActive)
+                                {
+                                    <form asp-action="SelectActive" asp-route-id="@item.ClientID" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-success">Set Active</button>
+                                    </form>
+                                }
+                                <a asp-action="Details" asp-route-id="@item.ClientID" class="btn btn-sm btn-outline-secondary">Details</a>
+                                <a asp-action="Edit" asp-route-id="@item.ClientID" class="btn btn-sm btn-outline-vc">Edit</a>
+                                @if (isInstructor)
+                                {
+                                    <a asp-action="Delete" asp-route-id="@item.ClientID" class="btn btn-sm btn-outline-danger">Delete</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

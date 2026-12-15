@@ -1,0 +1,115 @@
+@using System.Security.Claims
+@model ClientProfile
+@{
+    ViewData["Title"] = $"Client Details - {Model.FullName}";
+    bool isInstructor = User.FindFirstValue(ClaimTypes.Role) == "Instructor";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">@Model.FullName</h2>
+        <p class="text-muted mb-0">Client Profile #@Model.ClientID &middot; Created @Model.DateCreated.ToString("yyyy-MM-dd")</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Assessments" asp-action="Create" asp-route-clientId="@Model.ClientID" class="btn btn-vc btn-sm">+ New Assessment</a>
+        <a asp-controller="Goals" asp-action="Create" asp-route-clientId="@Model.ClientID" class="btn btn-outline-vc btn-sm">+ New Goal</a>
+        <a asp-action="Edit" asp-route-id="@Model.ClientID" class="btn btn-outline-secondary btn-sm">Edit Profile</a>
+        @if (isInstructor)
+        {
+            <a asp-action="Delete" asp-route-id="@Model.ClientID" class="btn btn-outline-danger btn-sm">Delete</a>
+        }
+        <a asp-action="Index" class="btn btn-light border btn-sm">&larr; Back to List</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-md-3">
+        <div class="vc-stat-card">
+            <div class="small text-muted text-uppercase">Demographics</div>
+            <div class="h5 fw-bold mt-1 mb-0">@Model.Age yrs &middot; @Model.Sex</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="vc-stat-card">
+            <div class="small text-muted text-uppercase">Height</div>
+            <div class="h5 fw-bold mt-1 mb-0">@Model.Height.ToString("F1") cm <span class="small text-muted">(@Model.HeightInMeters.ToString("F2") m)</span></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="vc-stat-card">
+            <div class="small text-muted text-uppercase">Weight</div>
+            <div class="h5 fw-bold mt-1 mb-0">@Model.Weight.ToString("F1") kg</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="vc-stat-card">
+            <div class="small text-muted text-uppercase">Current BMI</div>
+            <div class="h5 fw-bold mt-1 mb-0">@Model.CurrentBmi.ToString("F1") <span class="small text-muted">(@Model.CurrentBmiCategory)</span></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="vc-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Recent Assessments</h5>
+                <a asp-controller="Assessments" asp-action="Index" asp-route-clientId="@Model.ClientID" class="small text-decoration-none">See all &rarr;</a>
+            </div>
+            @if (!Model.Assessments.Any())
+            {
+                <p class="text-muted mb-0">No assessments recorded yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr><th>Date</th><th>Weight</th><th>BMI</th><th>Category</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in Model.Assessments)
+                            {
+                                <tr>
+                                    <td>@a.AssessmentDate.ToString("yyyy-MM-dd")</td>
+                                    <td>@a.Weight.ToString("F1") kg</td>
+                                    <td class="fw-semibold">@a.BMI.ToString("F1")</td>
+                                    <td>@a.BMICategory</td>
+                                    <td class="text-end"><a asp-controller="Assessments" asp-action="Details" asp-route-id="@a.AssessmentID" class="btn btn-sm btn-link">View</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="vc-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Fitness Goals</h5>
+                <a asp-controller="Goals" asp-action="Index" asp-route-clientId="@Model.ClientID" class="small text-decoration-none">See all &rarr;</a>
+            </div>
+            @if (!Model.FitnessGoals.Any())
+            {
+                <p class="text-muted mb-0">No fitness goals assigned yet.</p>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var g in Model.FitnessGoals)
+                    {
+                        <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold">@g.GoalDescription</div>
+                                <div class="small text-muted">@g.CurrentValue / @g.TargetValue @g.Unit &middot; Due @g.TargetDate.ToString("yyyy-MM-dd")</div>
+                            </div>
+                            <span class="badge @(g.Status == "Completed" ? "bg-success" : g.IsOverdue ? "bg-danger" : "bg-primary")">@g.Status</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>
